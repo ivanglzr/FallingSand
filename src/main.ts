@@ -1,0 +1,111 @@
+const rows = 10;
+const columns = 10;
+const width = 300;
+const height = 300;
+const cellWidth = width / columns;
+const cellHeight = height / rows;
+const lineWidth = width / 200;
+const clock = 100;
+const emptyCellColor = "#fff";
+const cellColor = "#16a";
+
+const grid: string[][] = [];
+
+for (let i = 0; i <= rows + 1; i++) {
+  grid.push([]);
+  for (let j = 0; j <= columns + 1; j++) grid[i].push(emptyCellColor);
+}
+
+const canvas = document.querySelector("#app") as HTMLCanvasElement;
+canvas.width = width;
+canvas.height = height;
+
+const resetBtn = document.querySelector("#reset") as HTMLButtonElement;
+
+const ctx = canvas.getContext("2d")!;
+ctx.lineWidth = lineWidth;
+
+function setupGrid() {
+  const cellHeight = height / rows;
+  const cellWidth = width / columns;
+
+  //? Draw horizontal lines
+  for (let i = 0; i <= rows; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, i * cellHeight);
+    ctx.lineTo(width, i * cellHeight);
+    ctx.stroke();
+  }
+
+  //? Draw verical lines
+  for (let j = 0; j <= columns; j++) {
+    ctx.beginPath();
+    ctx.moveTo(j * cellWidth, 0);
+    ctx.lineTo(j * cellWidth, height);
+    ctx.stroke();
+  }
+}
+
+function paintCell(ev: PointerEvent) {
+  ev.preventDefault();
+  const leftMargin = (window.innerWidth - width) / 2;
+  const upperMargin = (window.innerHeight - height) / 2;
+
+  const x = ev.clientX - leftMargin;
+  const y = ev.clientY - upperMargin;
+
+  const row = Math.ceil(y / cellHeight);
+  const col = Math.ceil(x / cellWidth);
+
+  grid[row][col] = cellColor;
+}
+
+canvas.addEventListener("click", paintCell);
+
+function reset() {
+  for (let i = 1; i <= rows; i++) {
+    for (let j = 1; j <= columns; j++) {
+      grid[i][j] = emptyCellColor;
+    }
+  }
+}
+
+resetBtn.addEventListener("click", reset);
+
+function main() {
+  for (let i = 1; i <= rows; i++) {
+    for (let j = 1; j <= columns; j++) {
+      ctx.fillStyle = grid[i][j];
+
+      ctx.fillRect(
+        (j - 1) * cellWidth,
+        (i - 1) * cellHeight,
+        cellWidth,
+        cellHeight
+      );
+    }
+  }
+
+  for (let i = rows - 1; i > 0; i--) {
+    for (let j = columns; j > 0; j--) {
+      if (grid[i][j] == emptyCellColor) continue;
+
+      grid[i][j] = emptyCellColor;
+
+      if (grid[i + 1][j] == emptyCellColor) grid[i + 1][j] = cellColor;
+      else if (grid[i + 1][j - 1] == emptyCellColor && j - 1 != 0)
+        grid[i + 1][j - 1] = cellColor;
+      else if (grid[i + 1][j + 1] == emptyCellColor && j + 1 != columns + 1)
+        grid[i + 1][j + 1] = cellColor;
+      else grid[i][j] = cellColor;
+    }
+  }
+
+  setupGrid();
+}
+
+function init() {
+  setInterval(main, clock);
+}
+
+init();
