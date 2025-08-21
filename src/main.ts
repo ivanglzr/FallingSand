@@ -1,13 +1,17 @@
-const rows = 10;
-const columns = 10;
-const width = 300;
-const height = 300;
+const rows = 30;
+const columns = 30;
+const width = 700;
+const height = 700;
 const cellWidth = width / columns;
 const cellHeight = height / rows;
 const lineWidth = width / 200;
 const clock = 100;
 const emptyCellColor = "#fff";
-const cellColor = "#16a";
+const cellColor = "#5611aaff";
+
+let dragged = false;
+let prevCell = [0, 0];
+let prevTime = Date.now();
 
 const grid: string[][] = [];
 
@@ -46,8 +50,11 @@ function setupGrid() {
   }
 }
 
-function paintCell(ev: PointerEvent) {
+function paintCell(ev: MouseEvent) {
   ev.preventDefault();
+
+  if (!dragged) return;
+
   const leftMargin = (window.innerWidth - width) / 2;
   const upperMargin = (window.innerHeight - height) / 2;
 
@@ -57,10 +64,22 @@ function paintCell(ev: PointerEvent) {
   const row = Math.ceil(y / cellHeight);
   const col = Math.ceil(x / cellWidth);
 
+  if (
+    Date.now() - prevTime < clock &&
+    prevCell[0] === row &&
+    prevCell[1] === col
+  )
+    return;
+
   grid[row][col] = cellColor;
+
+  prevTime = Date.now();
+  prevCell = [row, col];
 }
 
-canvas.addEventListener("click", paintCell);
+canvas.addEventListener("mousedown", () => (dragged = true));
+canvas.addEventListener("mouseup", () => (dragged = false));
+canvas.addEventListener("mousemove", paintCell);
 
 function reset() {
   for (let i = 1; i <= rows; i++) {
@@ -92,11 +111,17 @@ function main() {
 
       grid[i][j] = emptyCellColor;
 
+      let dir = 1;
+
+      const rand = Math.random();
+
+      if (rand < 0.5) dir = -1;
+
       if (grid[i + 1][j] == emptyCellColor) grid[i + 1][j] = cellColor;
-      else if (grid[i + 1][j - 1] == emptyCellColor && j - 1 != 0)
-        grid[i + 1][j - 1] = cellColor;
-      else if (grid[i + 1][j + 1] == emptyCellColor && j + 1 != columns + 1)
-        grid[i + 1][j + 1] = cellColor;
+      else if (grid[i + 1][j - dir] == emptyCellColor && j - dir != 0)
+        grid[i + 1][j - dir] = cellColor;
+      else if (grid[i + 1][j + dir] == emptyCellColor && j + dir != columns + 1)
+        grid[i + 1][j + dir] = cellColor;
       else grid[i][j] = cellColor;
     }
   }
